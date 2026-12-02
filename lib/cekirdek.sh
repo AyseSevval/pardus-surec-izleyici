@@ -108,3 +108,28 @@ surec_oncelik_degistir() {
         return 1
     fi
 }
+# CPU kullanım yüzdesi: top'un boşta (id) değerini 100'den çıkarır.
+cpu_kullanimi() {
+    local bosta
+    bosta="$(LC_ALL=C top -bn2 -d1 \
+        | grep '^%Cpu' \
+        | tail -n 1 \
+        | sed 's/.*[, ]\([0-9.]*\) id.*/\1/')"
+    LC_ALL=C awk -v b="$bosta" 'BEGIN {printf "%.1f", 100 - b}'
+}
+
+# Bellek kullanım yüzdesi: kullanılan / toplam
+bellek_kullanimi() {
+    LC_ALL=C free | LC_ALL=C awk '/^Mem:/ {printf "%.1f", $3 / $2 * 100}'
+}
+
+# Kök dizinin disk doluluk yüzdesi
+disk_kullanimi() {
+    LC_ALL=C df -P / | awk 'NR==2 {gsub("%", "", $5); print $5}'
+}
+
+olcum_goster() {
+    echo "CPU kullanımı    : %$(cpu_kullanimi)"
+    echo "Bellek kullanımı : %$(bellek_kullanimi)"
+    echo "Disk kullanımı   : %$(disk_kullanimi)"
+}

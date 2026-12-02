@@ -133,3 +133,32 @@ olcum_goster() {
     echo "Bellek kullanımı : %$(bellek_kullanimi)"
     echo "Disk kullanımı   : %$(disk_kullanimi)"
 }
+# Ölçümleri eşiklerle karşılaştırır.
+# Çıkış kodu: 0 = her şey normal, 1 = hata, 2 = en az bir eşik aşıldı.
+esik_kontrol() {
+# adlar, esikler, olcumler BASH dizisi
+    local adlar=("CPU" "Bellek" "Disk") 
+    local esikler=("$CPU_ESIGI" "$BELLEK_ESIGI" "$DISK_ESIGI")
+    local olcumler
+    local i asilan=0
+# Bağımlılık kontrolü
+    if ! command -v bc > /dev/null; then
+        hata_yaz "bc kurulu değil (sudo apt install bc)"
+        return 1
+    fi
+
+    olcumler=("$(cpu_kullanimi)" "$(bellek_kullanimi)" "$(disk_kullanimi)")
+
+    for i in "${!adlar[@]}"; do  # Dizinin indekslerini verir. bc -l ondalıklı karşılaştırma yapar
+        if (( $(echo "${olcumler[$i]} >= ${esikler[$i]}" | bc -l) )); then  
+            uyari_yaz "${adlar[$i]} kullanımı %${olcumler[$i]} (eşik: %${esikler[$i]})"
+            asilan=$((asilan + 1))
+        fi
+    done
+
+    if (( asilan == 0 )); then
+        echo "Tüm değerler eşiklerin altında."
+        return 0
+    fi
+    return 2
+}

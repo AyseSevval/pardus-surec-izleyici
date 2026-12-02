@@ -23,6 +23,7 @@ Pardus Süreç ve Kaynak İzleyici (sürüm $SURUM)
  --devam PID            Durdurulan süreci devam ettir
  --oncelik PID DEĞER    Süreç önceliğini değiştir (-20 ile 19 arası)
  --olc                  CPU, bellek ve disk kullanımını ölç
+ --kontrol              Ölçümleri eşiklerle karşılaştır, aşılanı uyar
  --sonlandir PID        Seçilen süreci sonlandır (onay ister) 
  --yardim               Yardim metnini göster
 EOF
@@ -59,6 +60,11 @@ case "$1" in
     --olc)
         log_yaz "Ölçüm istendi"
         olcum_goster
+        ;;
+    --kontrol)
+        log_yaz "Eşik kontrolü istendi"
+        esik_kontrol
+        exit $?
         ;;
     --yardim|-h|"")
         yardim_metni

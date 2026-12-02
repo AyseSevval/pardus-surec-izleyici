@@ -1,7 +1,8 @@
 #!/bin/bash
 # Ayar dosyasını okur, eksikse açıklamalı şekilde hata verir.
 
-AYAR_DOSYASI="${AYAR_DOSYASI:-$(dirname "${BASH_SOURCE[0]}")/../ayar.conf}"
+PROJE_DIZINI="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" # Her dizinden çalışsın diye ekledik.
+AYAR_DOSYASI="${AYAR_DOSYASI:-$PROJE_DIZINI/ayar.conf}"
 
 ayar_yukle() {
     if [[ ! -r "$AYAR_DOSYASI" ]]; then   #dosya yoksa hata veriyor
@@ -18,4 +19,6 @@ ayar_goster() {
     echo "Bellek eşiği  : %$BELLEK_ESIGI"
     echo "Disk eşiği    : %$DISK_ESIGI"
     echo "Liste sayısı  : $LISTE_SAYISI"
+    echo "İzleme aralığı: $IZLEME_ARALIGI saniye"
+    echo "Ölçüm dosyası : $OLCUM_DOSYASI"
 }

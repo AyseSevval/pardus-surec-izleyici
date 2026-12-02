@@ -162,3 +162,65 @@ esik_kontrol() {
     fi
     return 2
 }
+# Anlık ölçümü CSV dosyasına ekler. Dosya yoksa başlık satırını da yazar.
+olcum_kaydet() {
+    local cpu bellek disk satir  # Değişkenleri yalnızca fonksiyon içinde tanımlarız çakışma olmasın diye
+
+    cpu="$(cpu_kullanimi)"
+    bellek="$(bellek_kullanimi)"
+    disk="$(disk_kullanimi)"
+    satir="$(date '+%F %T'),$cpu,$bellek,$disk"
+    (( IZLEME_DURDU )) && return 0
+    mkdir -p "$(dirname "$OLCUM_DOSYASI")" 2>> "$HATA_DOSYASI"
+# Ölçüm dosyasının bulunduğu klasör yoksa oluşturur.
+#-p ile hata vermeden ara klasörleri de oluşturur.
+
+    if [[ ! -s "$OLCUM_DOSYASI" ]]; then
+        echo "tarih,cpu,bellek,disk" 2>> "$HATA_DOSYASI" >> "$OLCUM_DOSYASI"
+# Dosya hiç yoksa ilk olarak başlıkları yazar. 
+    fi
+
+    if echo "$satir" 2>> "$HATA_DOSYASI" >> "$OLCUM_DOSYASI"; then
+        log_yaz "Ölçüm kaydedildi: $satir"
+        echo "Kaydedildi: $satir"
+# Satırı dosyaya eklemeyi dener. Başarılı olursa log_yaz ile günlük tutar.
+# Yazma hatası olursa hata_yaz ile hata dosyasına yazar.
+    else
+        hata_yaz "Ölçüm dosyasına yazılamadı: $OLCUM_DOSYASI"
+        return 1
+    fi
+}
+# Ctrl+C gelince izlemeyi temiz kapatır.
+# Ctrl+C gelince döngüyü bitirmek için bayrak kaldırır.
+IZLEME_DURDU=0
+izleme_isaretle() {
+    IZLEME_DURDU=1
+}
+
+# Belirli aralıklarla ölçer ve eşikleri kontrol eder. Ctrl+C ile durdurulur.
+olcum_izle() {
+    local aralik="${1:-$IZLEME_ARALIGI}"
+    local uyku_pid
+
+    if [[ ! "$aralik" =~ ^[0-9]+$ ]] || (( aralik < 1 )); then
+        hata_yaz "Geçersiz aralık: '$aralik' (1 veya daha büyük tam sayı olmalı)"
+        return 1
+    fi
+
+    IZLEME_DURDU=0
+    trap izleme_isaretle INT TERM
+    log_yaz "İzleme başladı (aralık: $aralik saniye)"
+    echo "İzleme başladı, durdurmak için Ctrl+C (aralık: $aralik saniye)"
+
+    while (( IZLEME_DURDU == 0 )); do
+        olcum_kaydet
+        esik_kontrol
+        sleep "$aralik" &
+        uyku_pid=$!
+        wait "$uyku_pid"
+    done
+
+    kill "$uyku_pid" 2> /dev/null
+    echo
+    log_yaz "İzleme durduruldu"
+}

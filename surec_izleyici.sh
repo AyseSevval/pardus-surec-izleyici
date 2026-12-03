@@ -25,7 +25,8 @@ Pardus Süreç ve Kaynak İzleyici (sürüm $SURUM)
  --olc                  Tek ölçüm al ve CSV dosyasına kaydet
  --izle [SANİYE]        Sürekli ölç ve değişimleri kontrol et (CTRL+C ile durdur)
  --kontrol              Ölçümleri eşiklerle karşılaştır, aşılanı uyar
- --sonlandir PID        Seçilen süreci sonlandır (onay ister) 
+ --sonlandir PID        Seçilen süreci sonlandır (onay ister)
+ --rapor                Ölçüm kayıtlarından özet rapor üret 
  --yardim               Yardim metnini göster
 EOF
 }
@@ -68,6 +69,10 @@ case "$1" in
         log_yaz "Eşik kontrolü istendi"
         esik_kontrol
         exit $?
+        ;;
+    --rapor)
+        log_yaz "Rapor istendi"
+        rapor_uret || exit 1
         ;;
     --yardim|-h|"")
         yardim_metni

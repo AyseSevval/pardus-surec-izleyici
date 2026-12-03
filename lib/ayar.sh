@@ -21,4 +21,5 @@ ayar_goster() {
     echo "Liste sayısı  : $LISTE_SAYISI"
     echo "İzleme aralığı: $IZLEME_ARALIGI saniye"
     echo "Ölçüm dosyası : $OLCUM_DOSYASI"
+    echo "Rapor dizini   : $RAPOR_DIZINI"
 }

@@ -224,3 +224,54 @@ olcum_izle() {
     echo
     log_yaz "İzleme durduruldu"
 }
+# CSV'deki ölçüm verilerinden ortalama ve en yüksek değerleri hesaplayıp
+# hem terminale yazdırır hem de zaman damgalı bir rapor dosyasına kaydeder.
+
+rapor_uret() {
+    local rapor_dosyasi
+    # Dosya var mı ve boyutu sıfır bayttan büyük mü diye kontrol eder.
+    if [[ ! -s "$OLCUM_DOSYASI" ]]; then  
+        hata_yaz "Ölçüm dosyası yok veya boş: $OLCUM_DOSYASI (önce --olc veya --izle çalıştırın)"
+        return 1
+    fi
+# Rapor dosyası yoksa oluşturur.
+    mkdir -p "$RAPOR_DIZINI" 2>> "$HATA_DOSYASI"
+# İçinde tarih ve saat yazan benzersiz dosya ismini oluşturur.
+    rapor_dosyasi="$RAPOR_DIZINI/rapor_$(date '+%Y%m%d_%H%M%S').txt"
+
+    {
+        echo "Süreç ve Kaynak İzleyici Raporu"
+        echo "Oluşturulma  : $(date '+%F %T')"
+        echo "Kaynak dosya : $OLCUM_DOSYASI"
+        echo
+# Ondalık ayırıcı ve sıralama kurallarındaki bozulmaları önlemek için kullanılır(LC_ALL=C)
+# Sütun ayırıcı olarak virgül (,) kullanır.
+        LC_ALL=C awk -F',' ' 
+# Başlık satırını atlamak için NR>1 ve 4 sütun için NF==4
+            NR > 1 && NF == 4 {
+                n++
+                if (n == 1) ilk = $1
+                son = $1
+# CPU, Bellek ve Disk sütunlarına karşılık gelen 2. ile 4. sütunlar arasında döner.
+                for (i = 2; i <= 4; i++) {
+                    toplam[i] += $i
+# Mevcut değeri 0 ekleyerek en yüksek değerle karşılaştırır. (Metin/sayı dönüşümünü kesinleştirmek için)
+                    if ($i + 0 > enyuksek[i] + 0) enyuksek[i] = $i
+                }
+            }
+            END {
+                if (n == 0) { print "Rapor için geçerli ölçüm yok."; exit }
+                printf "Ölçüm sayısı : %d\n", n
+                printf "İlk ölçüm    : %s\n", ilk
+                printf "Son ölçüm    : %s\n\n", son
+                printf "%-8s %10s %12s\n", "", "Ortalama", "En yuksek"  # Hizalı tablo başlıkları
+                printf "%-8s %9.1f%% %11.1f%%\n", "CPU", toplam[2] / n, enyuksek[2] 
+                printf "%-8s %9.1f%% %11.1f%%\n", "Bellek", toplam[3] / n, enyuksek[3]
+                printf "%-8s %9.1f%% %11.1f%%\n", "Disk", toplam[4] / n, enyuksek[4]
+            }' "$OLCUM_DOSYASI"
+    } 2>> "$HATA_DOSYASI" | tee "$rapor_dosyasi"
+
+    log_yaz "Rapor oluşturuldu: $rapor_dosyasi"
+    echo
+    echo "Rapor kaydedildi: $rapor_dosyasi"
+}

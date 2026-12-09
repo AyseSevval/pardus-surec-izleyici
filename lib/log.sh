@@ -1,7 +1,8 @@
 #!/bin/bash
 #Log Fonksiyonları : İşlemleri ve hataları tarihle birlikte dosyaya yazar.
 
-LOG_DIZINI="$(dirname "${BASH_SOURCE[0]}")/../logs" #BASH_SOURCE[0] betiği nerden çalıştırırsam çalıştırayım logs klasörü doğru bulunur.
+LOG_DIZINI="$(cd "$(dirname "${BASH_SOURCE[0]}")/../logs" && pwd)"
+ #BASH_SOURCE[0] betiği nerden çalıştırırsam çalıştırayım logs klasörü doğru bulunur.
 LOG_DOSYASI="$LOG_DIZINI/surec_izleyici.log"
 HATA_DOSYASI="$LOG_DIZINI/hata.log"
 

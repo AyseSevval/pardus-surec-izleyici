@@ -11,6 +11,8 @@ source "$(dirname "$0")/lib/ayar.sh"  #ana betiğe ayar dosyası bağlandı
 source "$(dirname "$0")/lib/cekirdek.sh"   #ana betiğe bağlandı
 # shellcheck source=lib/cron.sh
 source "$(dirname "$0")/lib/cron.sh" # ana betiğe cron dosyası bağlandı
+# shellcheck source=arayuz/tui.sh
+source "$(dirname "$0")/arayuz/tui.sh"  # ana betiğe bağlandı
 yardim_metni(){
    cat <<EOF
 Pardus Süreç ve Kaynak İzleyici (sürüm $SURUM)
@@ -44,7 +46,8 @@ case "$1" in
         echo "GUI kipi henüz eklenmedi."
         ;;
     --tui)
-        echo "TUI kipi henüz eklenmedi."
+        log_yaz "TUI kipi açıldı"
+        tui_menu || exit 1
         ;;
     --sonlandir)
         surec_sonlandir "$2" || exit 1 

@@ -49,7 +49,11 @@ surec_sonlandir() {
     pid_dogrula "$pid" || return 1
 
     ad="$(ps -p "$pid" -o comm=)"
-    read -r -p "$pid ($ad) sonlandırılsın mı? (e/H): " cevap
+    if [[ "${ONAY_GEREKLI:-evet}" == "hayir" ]]; then
+        cevap="e"
+    else
+        read -r -p "$pid ($ad) sonlandırılsın mı? (e/H): " cevap
+    fi
 
     case "$cevap" in
         e|E)

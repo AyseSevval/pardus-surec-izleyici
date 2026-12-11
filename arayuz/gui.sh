@@ -64,6 +64,30 @@ gui_oncelik() {
         --min-value=-20 --max-value=19 --value=10 2> /dev/null)" || return 0
     gui_calistir "Öncelik" surec_oncelik_degistir "$pid" "$deger"
 }
+# Eşik aşıldıysa (çıkış kodu 2) uyarı penceresi, aşılmadıysa bilgi penceresi gösterir.
+gui_esik_kontrol() {
+    local cikti kod
+    cikti="$(esik_kontrol 2>&1)"
+    kod=$?
+    if (( kod == 2 )); then
+        zenity --warning --title="Eşik aşıldı" --text="$cikti" 2> /dev/null
+    else
+        gui_metin_goster "Eşik kontrolü" "${cikti:-İşlem tamamlandı.}"
+    fi
+}
+
+gui_cron_ekle() {
+    local dakika saat
+    dakika="$(gui_sor "Kaç dakikada bir ölçüm alınsın? (1-59)" "5")" || return 0
+    saat="$(gui_sor "Günlük rapor saat kaçta alınsın? (0-23)" "23")" || return 0
+    gui_calistir "Cron" cron_ekle "$dakika" "$saat"
+}
+
+gui_cron_kaldir() {
+    if zenity --question --title="Onay" --text="Bu araca ait cron görevleri kaldırılsın mı?" 2> /dev/null; then
+        gui_calistir "Cron" cron_kaldir
+    fi
+}
 gui_menu() {
     local secim
     local secenekler=(
@@ -74,6 +98,12 @@ gui_menu() {
         "5" "Süreci durdur"
         "6" "Süreci devam ettir"
         "7" "Süreç önceliğini değiştir"
+        "8" "Ölçüm al ve kaydet"
+        "9" "Eşik kontrolü"
+        "10" "Rapor üret"
+        "11" "Cron görevlerini ekle"
+        "12" "Cron görevlerini kaldır"
+        "13" "Cron görevlerini göster"
     )
 
     gui_bagimlilik_kontrol || return 1
@@ -92,6 +122,12 @@ gui_menu() {
             5) gui_surec_sinyal "Süreç durdur" "Durdurulacak PID:" surec_durdur ;;
             6) gui_surec_sinyal "Süreç devam" "Devam ettirilecek PID:" surec_devam_ettir ;;
             7) gui_oncelik ;;
+            8) gui_calistir "Ölçüm" olcum_kaydet ;;
+            9) gui_esik_kontrol ;;
+            10) gui_calistir "Rapor" rapor_uret ;;
+            11) gui_cron_ekle ;;
+            12) gui_cron_kaldir ;;
+            13) gui_calistir "Cron görevleri" cron_goster ;;
         esac
     done
 }

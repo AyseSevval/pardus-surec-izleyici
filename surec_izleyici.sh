@@ -15,6 +15,8 @@ source "$(dirname "$0")/lib/cron.sh" # ana betiğe cron dosyası bağlandı
 source "$(dirname "$0")/arayuz/tui.sh"  # ana betiğe bağlandı
 # shellcheck source=arayuz/gui.sh
 source "$(dirname "$0")/arayuz/gui.sh" # ana betiğe bağlandı
+# shellcheck source=lib/bagimlilik.sh
+source "$(dirname "$0")/lib/bagimlilik.sh" # ana betiğe bağlandı
 yardim_metni(){
    cat <<EOF
 Pardus Süreç ve Kaynak İzleyici (sürüm $SURUM)
@@ -33,13 +35,14 @@ Pardus Süreç ve Kaynak İzleyici (sürüm $SURUM)
  --kontrol                      Ölçümleri eşiklerle karşılaştır, aşılanı uyar
  --sonlandir PID                Seçilen süreci sonlandır (onay ister)
  --rapor                        Ölçüm kayıtlarından özet rapor üret 
-  --cron-ekle [DAKİKA] [SAAT]   Düzenli ölçüm ve günlük rapor görevini crontab'a ekle
-  --cron-kaldir                 Bu araca ait cron görevlerini kaldır
-  --cron-goster                 Eklenmiş cron görevlerini göster
+ --cron-ekle [DAKİKA] [SAAT]    Düzenli ölçüm ve günlük rapor görevini crontab'a ekle
+ --cron-kaldir                  Bu araca ait cron görevlerini kaldır
+ --cron-goster                  Eklenmiş cron görevlerini göster
  --yardim                       Yardim metnini göster
 EOF
 }
 ayar_yukle || exit 1   #ayarlar her çalışmada yükleniyor
+bagimliliklari_kontrol "$1" || exit 1
 case "$1" in
     --ayar)
         ayar_goster

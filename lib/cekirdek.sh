@@ -24,7 +24,7 @@ surecleri_listele() {
 }
 # PID'i doğrular: sayı mı, süreç var mı, korunan bir süreç mi?
 pid_dogrula() {
-    local pid="$1"
+    local pid="$1" sahip_uid
 
     if [[ ! "$pid" =~ ^[0-9]+$ ]]; then   #baştan sona sadece rakam mı diye kontrol eder.
         hata_yaz "Geçersiz PID: '$pid' (sadece rakam girilmeli)"
@@ -38,6 +38,12 @@ pid_dogrula() {
 
     if [[ ! -d "/proc/$pid" ]]; then   #sadece çalışan süreçler için vardır.
         hata_yaz "PID $pid ile çalışan bir süreç yok"
+        return 1
+    fi
+
+    sahip_uid="$(ps -o uid= -p "$pid" | tr -d ' ')"
+    if (( EUID != 0 && sahip_uid != EUID )); then
+        hata_yaz "PID $pid başka bir kullanıcıya ait (UID $sahip_uid), yetkiniz yok. Root yetkisi için sudo ile çalıştırın"
         return 1
     fi
 }
@@ -99,6 +105,11 @@ surec_oncelik_degistir() {
 
     if [[ ! "$deger" =~ ^-?[0-9]+$ ]] || (( deger < -20 || deger > 19 )); then
         hata_yaz "Geçersiz öncelik: '$deger' (-20 ile 19 arasında tam sayı olmalı)"
+        return 1
+    fi
+
+    if (( deger < 0 && EUID != 0 )); then
+        hata_yaz "Negatif öncelik değeri için root yetkisi gerekir (sudo ile çalıştırın)"
         return 1
     fi
 

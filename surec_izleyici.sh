@@ -58,7 +58,7 @@ case "$1" in
     --sonlandir)
         surec_sonlandir "$2" || exit 1 
         ;;
-     --durdur)
+    --durdur)
         surec_durdur "$2" || exit 1
         ;;
     --devam)

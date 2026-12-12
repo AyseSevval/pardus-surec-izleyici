@@ -113,3 +113,140 @@ pardus-surec-izleyici/
 | `--cron-ekle [DAKİKA] [SAAT]` | Ölçüm ve günlük rapor görevini crontab'a ekler |
 | `--cron-kaldir` | Bu araca ait cron görevlerini kaldırır |
 | `--cron-goster` | Eklenmiş cron görevlerini gösterir |
+## Kullanım
+
+Kip, ilk komut satırı parametresiyle seçilir. Parametresiz çalıştırınca yardım gösterilir.
+
+```bash
+./surec_izleyici.sh --yardim
+```
+
+### CLI seçenekleri
+
+| Seçenek | Açıklama |
+|---|---|
+| `--gui` | Zenity ile grafik arayüzü açar |
+| `--tui` | whiptail ile terminal menüsünü açar |
+| `--liste` | En çok CPU kullanan süreçleri listeler |
+| `--liste --bellek` | Süreçleri bellek kullanımına göre sıralar |
+| `--sonlandir PID` | Seçilen süreci kullanıcıdan onay alarak sonlandırır |
+| `--durdur PID` | Seçilen süreci geçici olarak durdurur|
+| `--devam PID` | Durdurulan süreci devam ettirir |
+| `--oncelik PID DEĞER` | Süreç önceliğini değiştirir (-20 ile 19) |
+| `--olc` | CPU, bellek ve disk kullanımını ölçerek CSV dosyasına kaydeder |
+| `--izle [SANİYE]` | Sistemi belirli aralıklarla izler, Ctrl+C ile durdurulabilir|
+| `--kontrol` | Ölçümleri eşiklerle karşılaştırır, aşılanı uyarır |
+| `--rapor` | Ölçüm kayıtlarından özet rapor üretir |
+| `--ayar` | Geçerli ayarları gösterir |
+| `--cron-ekle [DAKİKA] [SAAT]` | Ölçüm ve günlük rapor görevini crontab'a ekler |
+| `--cron-kaldir` | Bu araca ait cron görevlerini kaldırır |
+| `--cron-goster` | Eklenmiş cron görevlerini gösterir |
+
+![CLI yardım ekranı](ekran/01-cli-yardim.png)
+
+### Örnek senaryolar
+
+**1. Fazla CPU kullanan süreci bulup yönetmek**
+
+```bash
+yes > /dev/null &                          # test için CPU yükü oluştur
+./surec_izleyici.sh --liste                # yes en üstte görünür
+./surec_izleyici.sh --oncelik 12345 10     # önceliğini düşür (PID'i listeden al)
+./surec_izleyici.sh --sonlandir 12345      # onay sorar, e yazınca sonlandırır
+```
+
+![Süreç listesi](ekran/02-cli-liste.png)
+
+**2. Süreci durdurup devam ettirmek**
+
+```bash
+sleep 1000 &
+./surec_izleyici.sh --durdur 12346
+ps -o pid,stat,comm -p 12346               # STAT sütunu T (durdurulmuş)
+./surec_izleyici.sh --devam 12346
+ps -o pid,stat,comm -p 12346               # STAT sütunu S (çalışıyor)
+```
+
+**3. Eşik uyarısı almak**
+
+```bash
+./surec_izleyici.sh --kontrol              # her şey normalse 0 ile çıkar
+CPU_ESIGI=0 ./surec_izleyici.sh --kontrol  # eşiği düşürünce UYARI verir
+echo $?                                    # eşik aşıldıysa çıkış kodu 2
+```
+
+Çıkış kodları: `0` her şey normal, `1` hata, `2` en az bir eşik aşıldı. Eşik değerlerini `ayar.conf` dosyasından kalıcı olarak değiştirebilirsiniz.
+
+**4. Ölçüm almak, izlemek ve rapor üretmek**
+
+```bash
+./surec_izleyici.sh --olc                  # tek ölçüm alır, olcumler/olcumler.csv dosyasına ekler
+./surec_izleyici.sh --izle 2               # 2 saniyede bir ölçer, Ctrl+C ile durur
+./surec_izleyici.sh --rapor                # ortalama ve en yüksek değerleri hesaplar
+```
+
+Rapor ekrana yazılır ve `raporlar/` klasörüne tarihli bir `.txt` dosyası olarak kaydedilir.
+
+![Rapor çıktısı](ekran/03-cli-rapor.png)
+
+**5. Cron ile zamanlama**
+
+```bash
+./surec_izleyici.sh --cron-ekle 5 23       # her 5 dakikada ölçüm, her gün 23:00'te rapor
+crontab -l                                 # eklenen iki satırı gösterir
+./surec_izleyici.sh --cron-kaldir          # yalnızca bu araca ait satırları siler
+```
+
+Cron çıktıları `logs/cron.log` dosyasına yazılır. Kaldırma işlemi sizin diğer cron görevlerinize dokunmaz.
+
+![Cron görevleri](ekran/04-cron.png)
+
+**6. Hatalı kullanım ve yetki mesajları**
+
+```bash
+./surec_izleyici.sh --sonlandir abc        # Geçersiz PID (sadece rakam girilmeli)
+./surec_izleyici.sh --sonlandir 999999     # PID ile çalışan bir süreç yok
+./surec_izleyici.sh --sonlandir 1          # PID 1 korumalı
+./surec_izleyici.sh --oncelik 12346 -5     # negatif öncelik için root gerekir (sudo ile çalıştırın)
+```
+
+Başka kullanıcıya (örneğin root) ait süreçlere işlem yapılmak istenirse araç bunu önceden bildirir. Gerekli bir paket eksikse hangi paketin kurulacağını söyler.
+### TUI (whiptail)
+
+```bash
+./surec_izleyici.sh --tui
+```
+
+Menüde yukarı/aşağı ok ve **Enter** ile seçim yapılır, **Tab** ile düğmeler arasında geçilir, **Esc** veya **Çıkış** menüden çıkarır. Terminal penceresi en az 80x24 olmalıdır. Süreç sonlandırma, durdurma, devam ettirme, öncelik, ölçüm, eşik kontrolü, rapor ve cron işlemleri menüden yapılır.
+
+![TUI ana menü](ekran/05-tui-menu.png)
+![TUI süreç listesi](ekran/06-tui-liste.png)
+
+### GUI (Zenity)
+
+```bash
+./surec_izleyici.sh --gui
+```
+
+Grafik oturumu (masaüstü terminali) gerekir. PID giriş penceresi, süreç sonlandırma onayı, öncelik için kaydırıcı ve eşik aşımında uyarı penceresi bulunur. Eşik uyarısını denemek için:
+
+```bash
+CPU_ESIGI=0 BELLEK_ESIGI=10 ./surec_izleyici.sh --gui    # menüden "Eşik kontrolü" seçilir
+```
+
+![GUI ana menü](ekran/07-gui-menu.png)
+![GUI eşik uyarısı](ekran/08-gui-uyari.png)
+
+### Log dosyaları
+
+| Dosya | İçerik |
+|---|---|
+| `logs/surec_izleyici.log` | Yapılan işlemler, tarih ve saatle |
+| `logs/hata.log` | Hatalar, tarih ve saatle |
+| `logs/cron.log` | Cron ile çalışan görevlerin çıktısı |
+
+```bash
+tail -n 10 logs/surec_izleyici.log
+```
+
+Log, ölçüm ve rapor dosyaları `.gitignore` ile depo dışında tutulur.

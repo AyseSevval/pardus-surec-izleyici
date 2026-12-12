@@ -93,3 +93,23 @@ pardus-surec-izleyici/
 ├── olcumler/            CSV ölçüm kayıtları
 └── raporlar/            Üretilen raporlar
 ```
+### CLI seçenekleri
+
+| Seçenek | Açıklama |
+|---|---|
+| `--gui` | Grafik arayüzü (Zenity) açar |
+| `--tui` | Terminal menüsünü (whiptail) açar |
+| `--liste` | En çok CPU kullanan süreçleri listeler |
+| `--liste --bellek` | Süreçleri bellek kullanımına göre sıralar |
+| `--sonlandir PID` | Süreci sonlandırır (onay ister) |
+| `--durdur PID` | Süreci durdurur (dondurur) |
+| `--devam PID` | Durdurulan süreci devam ettirir |
+| `--oncelik PID DEĞER` | Süreç önceliğini değiştirir (-20 ile 19) |
+| `--olc` | CPU, bellek ve disk ölçümü alıp CSV dosyasına kaydeder |
+| `--izle [SANİYE]` | Sürekli ölçer ve eşikleri kontrol eder (Ctrl+C ile durur) |
+| `--kontrol` | Ölçümleri eşiklerle karşılaştırır, aşılanı uyarır |
+| `--rapor` | Ölçüm kayıtlarından özet rapor üretir |
+| `--ayar` | Geçerli ayarları gösterir |
+| `--cron-ekle [DAKİKA] [SAAT]` | Ölçüm ve günlük rapor görevini crontab'a ekler |
+| `--cron-kaldir` | Bu araca ait cron görevlerini kaldırır |
+| `--cron-goster` | Eklenmiş cron görevlerini gösterir |

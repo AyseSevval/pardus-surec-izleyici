@@ -9,7 +9,7 @@ HATA_DOSYASI="$LOG_DIZINI/hata.log"
 log_yaz() {
     echo "$(date '+%F %T') [BILGI] $*" >> "$LOG_DOSYASI"  #tarihi  2026-11-22 13:10:05 biçiminde verir.
 }
-hata_yaz(){
+hata_yaz() {
     echo "$(date '+%F %T') [HATA] $*" >> "$HATA_DOSYASI"
     echo "Hata: $*" >&2
 }

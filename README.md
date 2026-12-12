@@ -250,3 +250,21 @@ tail -n 10 logs/surec_izleyici.log
 ```
 
 Log, ölçüm ve rapor dosyaları `.gitignore` ile depo dışında tutulur.
+## Zorunlu özellikler
+
+Aşağıdaki tablo, ödevdeki zorunlu maddelerin kodda hangi dosyada ve hangi satırda karşılandığını gösterir.
+
+| No | Özellik | Karşılandığı yer |
+|---|---|---|
+| 1 | Üç çalışma kipi | GUI: `surec_izleyici.sh` satır 50 (`--gui`), `arayuz/gui.sh` satır 91 (`gui_menu`). TUI: `surec_izleyici.sh` satır 54 (`--tui`), `arayuz/tui.sh` satır 67 (`tui_menu`). CLI: diğer tüm seçenekler `surec_izleyici.sh` satır 46'daki `case` bloğunda |
+| 2 | Cron ile zamanlama | `lib/cron.sh` satır 10 (`cron_ekle`), satır 41 (`crontab -` ile ekleme), satır 52 (`cron_kaldir`), satır 60 (`crontab -` ile geri yazma), satır 72 (`cron_goster`) |
+| 3 | Günlük (log) tutma | `>>` ile: `lib/log.sh` satır 9 (`log_yaz`), 12 (`hata_yaz`), 17 (`uyari_yaz`). `2>>` ile: `lib/cekirdek.sh` satır 66, 88, 118 |
+| 4 | Fonksiyonlar | `lib/` ve `arayuz/` altında 40'tan fazla fonksiyon, örnek: `lib/cekirdek.sh` içinde 14, `arayuz/gui.sh` içinde 12 fonksiyon |
+| 5 | Koşul ve döngüler | `case`: `surec_izleyici.sh` satır 46. `if`: `lib/cekirdek.sh` satır 29, 45. `for`: `lib/bagimlilik.sh` satır 25, `lib/cekirdek.sh` satır 167. `while`: `lib/cekirdek.sh` satır 230 |
+| 6 | Dizi | `lib/cekirdek.sh` satır 155 (`adlar`, `esikler`, `olcumler`), `lib/bagimlilik.sh` satır 15 (`gerekli`) ve satır 6 (ilişkisel dizi `PAKET_ADI`), `arayuz/gui.sh` satır 93 (`secenekler`) |
+| 7 | Pipe zinciri | `lib/cekirdek.sh` satır 20-23 (`ps \| head \| awk`), satır 129-132 (`top \| grep \| tail \| sed`) |
+| 8 | Düzenli ifade | `=~`: `lib/cekirdek.sh` satır 29 (PID), 106 (öncelik), 220 (aralık). `sed`: satır 132. `awk`: satır 22, 138, 143 |
+| 9 | Ayarlar | `ayar.conf` satır 5-7 (`CPU_ESIGI`, `BELLEK_ESIGI`, `DISK_ESIGI`, ortam değişkeniyle ezilebilir). `lib/ayar.sh` satır 7 (`ayar_yukle`), satır 13 (`source`) |
+| 10 | Hata kontrolü | Eksik bağımlılık: `lib/bagimlilik.sh` satır 26, `lib/cekirdek.sh` satır 160, `lib/cron.sh` satır 16, `arayuz/gui.sh` satır 5, `arayuz/tui.sh` satır 5. Yetkisiz işlem: `lib/cekirdek.sh` satır 45, 111. Hatalı girdi: `lib/cekirdek.sh` satır 29, 106, 220. Çıkış kodu kontrolü: `lib/cekirdek.sh` satır 66, 88, 118 |
+
+Satır numaraları son commit'teki koda göredir.

@@ -16,7 +16,9 @@ Program üç farklı kip üzerinde çalışabilir:
 - **CLI:** Pencere açmadan komut satırı seçenekleri, cron ile zamanlanabilir
 
 Bu üç kullanım şeklinde de aynı `lib/` klasöründeki fonksiyonlar kullanılarak kod tekrarı önlenmiştir. 
+## Tanıtım videosu
 
+YouTube: https://www.youtube.com/watch?v=-tmYtM2dH9I
 ## Özellikler
 - Sistemde çalışan süreçleri CPU ve bellek kullanımına göre listeleme
 - CPU, bellek ve disk kullanımını takip etme 
